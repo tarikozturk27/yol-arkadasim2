@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101827">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Yol Arkadaşım">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <title>Yol Arkadaşım</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101827;
+      --bg-grad: #172c3d;
+      --panel: #1b293b;
+      --panel-2: #132030;
+      --border: #34465b;
+      --accent: #55d6be;
+      --purple: #a855f7;
+      --amber: #f6c85f;
+      --danger: #f87171;
+      --text: #f7fafc;
+      --muted: #aab7c8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: linear-gradient(160deg, var(--bg), var(--bg-grad));
+      color: var(--text);
+      min-height: 100vh;
+      padding: calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 92px);
+    }
+
+    /* Üst Başlık ve Durum Şeridi */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 2px 12px;
+    }
+
+    .eyebrow {
+      color: var(--accent);
+      font-size: 11px;
+      letter-spacing: 2px;
+      font-weight: 700;
+    }
+
+    h1 {
+      margin: 3px 0 0;
+      font-size: 25px;
+      line-height: 1.15;
+    }
+
+    .status-bar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 16px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .status-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+      flex-shrink: 0;
+    }
+
+    .dot.offline { background: var(--danger); box-shadow: 0 0 12px var(--danger); }
+
+    .mode-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pill-btn.active {
+      background: rgba(85, 214, 190, 0.16);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .pill-btn.driving-active {
+      background: rgba(246, 200, 95, 0.18);
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    /* Yatay Araç Ekranı & Dikey iPhone Uyumlu Kokpit Izgarası */
+    .cockpit-layout {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (max-width: 820px) {
+      .cockpit-layout { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 15px;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .panel-head h2 {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(85, 214, 190, 0.14);
+      color: var(--accent);
+    }
+
+    .tag.warn {
+      background: rgba(246, 200, 95, 0.16);
+      color: var(--amber);
+    }
+
+    /* Hızlı Erişim Karoları */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    button.tile {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      border-radius: 16px;
+      padding: 14px 12px;
+      text-align: left;
+      min-height: 98px;
+      font: inherit;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+
+    button.tile:hover { border-color: var(--accent); }
+    button.tile:active { transform: scale(0.98); }
+    button.tile.locked { opacity: 0.55; }
+
+    .emoji {
+      font-size: 24px;
+      display: block;
+      margin-bottom: 7px;
+    }
+
+    .tile b { display: block; font-size: 14px; }
+    .tile small { color: var(--muted); display: block; margin-top: 3px; font-size: 12px; }
+
+    /* Sağ Sütun Modülleri */
+    .side-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .ai-box {
+      background: linear-gradient(155deg, rgba(168, 85, 247, 0.16), var(--panel));
+      border-color: rgba(168, 85, 247, 0.42);
+    }
+
+    .ai-box.listening {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(85, 214, 190, 0.35);
+    }
+
+    .ai-trigger {
+      width: 100%;
+      border: 1px solid rgba(168, 85, 247, 0.45);
+      background: rgba(13, 23, 36, 0.72);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .ai-trigger:active { transform: scale(0.99); }
+
+    .searchrow {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 13px;
+      border: 1px solid #40536a;
+      background: #0d1724;
+      color: var(--text);
+      font-size: 15px;
+    }
+
+    .search-btn {
+      border: none;
+      border-radius: 13px;
+      padding: 0 18px;
+      background: var(--accent);
+      color: #09201d;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .notice {
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height: 1.45;
+      margin-top: 10px;
+      background: rgba(13, 23, 36, 0.55);
+      border: 1px solid rgba(52, 70, 91, 0.7);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    /* Alt Sabit Kokpit Dock'u */
+    .dock {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: calc(env(safe-area-inset-bottom) + 10px);
+      background: rgba(16, 24, 39, 0.94);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 8px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      z-index: 20;
+    }
+
+    .dock button {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 12px;
+      padding: 8px 4px;
+      min-height: 54px;
+      font: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+
+    .dock button.active {
+      background: rgba(85, 214, 190, 0.16);
+      border-color: rgba(85, 214, 190, 0.45);
+      color: var(--accent);
+    }
+
+    .dock button span.ico { font-size: 18px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="eyebrow">YOL ARKADAŞIN • AKILLI KOKPİT</div>
+      <h1>Yol Arkadaşım 🚘</h1>
+    </div>
+    <div class="mode-pills">
+      <button id="connModeBtn" class="pill-btn active" onclick="toggleConnProfile()">Kablosuz CarPlay</button>
+      <button id="driveModeBtn" class="pill-btn" onclick="toggleDriveState()">Park Halinde</button>
+    </div>
+  </header>
+
+  <div class="status-bar">
+    <div class="status-left">
+      <span id="netDot" class="dot"></span>
+      <span id="connection">Bağlantı durumu kontrol ediliyor…</span>
+    </div>
+    <span id="profileSummary" style="font-size:12px;color:var(--muted);">Tam erişim aktif • PWA hazır</span>
+  </div>
+
+  <main class="cockpit-layout">
+    <!-- Sol Ana Panel: Harita & Yolculuk Araçları -->
+    <section class="panel" id="section-map">
+      <div class="panel-head">
+        <h2>Harita & Yolculuk</h2>
+        <span class="tag" id="mapBadge">Hızlı Rota</span>
+      </div>
+      <div class="grid">
+        <button class="tile" onclick="openMap('https://www.google.com/maps')">
+          <span class="emoji">🗺️</span>
+          <b>Google Haritalar</b>
+          <small>Canlı trafik ve rota</small>
+        </button>
+        <button class="tile" onclick="openMap('https://maps.apple.com')">
+          <span class="emoji">🧭</span>
+          <b>Apple Haritalar</b>
+          <small>iPhone yerleşik navigasyon</small>
+        </button>
+        <button class="tile" onclick="openMap('https://yandex.com.tr/maps')">
+          <span class="emoji">📍</span>
+          <b>Yandex Harita</b>
+          <small>Alternatif güzergâh</small>
+        </button>
+        <button class="tile" onclick="openMap('https://www.google.com/search?q=yak%C4%B1n%C4%B1mdaki+akaryak%C4%B1t+istasyonlar%C4%B1')">
+          <span class="emoji">⛽</span>
+          <b>Akaryakıt / Şarj</b>
+          <small>Yakındaki istasyonlar</small>
+        </button>
+        <button class="tile" onclick="openMap('https://www.google.com/search?q=yak%C4%B1n%C4%B1mdaki+otoparklar')">
+          <span class="emoji">🅿️</span>
+          <b>Otopark Bul</b>
+          <small>En yakın park alanları</small>
+        </button>
+        <button class="tile" id="mirrorTile" onclick="triggerMirroring()">
+          <span class="emoji">📲</span>
+          <b>Ekran Yansıtma</b>
+          <small id="mirrorSub">Tam ekran / seçili görünüm</small>
+        </button>
+      </div>
+    </section>
+
+    <!-- Sağ Sütun: Sesli Yapay Zekâ + Tarayıcı + Araç Durumu -->
+    <div class="side-stack">
+      <section class="panel ai-box" id="aiPanel">
+        <div class="panel-head">
+          <h2>Sesli Yapay Zekâ</h2>
+          <span class="tag" id="aiStateTag">Hazır</span>
+        </div>
+        <button class="ai-trigger" onclick="voiceAssistant()">
+          <span>🎙️ Dokun ve Komut Ver</span>
+          <span style="font-size:12px;color:var(--accent);">tr-TR</span>
+        </button>
+        <div class="notice" id="notice">
+          "Yakındaki benzinliği ara", "Otopark bul" veya aramak istediğin konuyu sesli söyle.
+        </div>
+      </section>
+
+      <section class="panel" id="section-browser">
+        <div class="panel-head">
+          <h2>Akıllı Tarayıcı</h2>
+          <span class="tag" id="browserTag">Açık</span>
+        </div>
+        <div class="searchrow">
+          <input id="query" placeholder="Web'de ara veya komut yaz…" autocomplete="off" onkeydown="if(event.key==='Enter') searchWeb()">
+          <button class="search-btn" onclick="searchWeb()">Ara</button>
+        </div>
+        <div class="grid" style="margin-top:10px;">
+          <button class="tile" id="mediaTile" style="min-height:76px;" onclick="openBrowserMode('https://www.youtube.com')">
+            <span class="emoji" style="font-size:20px;margin-bottom:4px;">🎬</span>
+            <b>Medya & Video</b>
+            <small>Park halinde tam ekran</small>
+          </button>
+          <button class="tile" style="min-height:76px;" onclick="openBrowserMode('https://news.google.com/?hl=tr&gl=TR&ceid=TR:tr')">
+            <span class="emoji" style="font-size:20px;margin-bottom:4px;">📰</span>
+            <b>Gündem & Özet</b>
+            <small>Hızlı haber akışı</small>
+          </button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Alt Hızlı Geçiş Dock'u -->
+  <nav class="dock" aria-label="Kokpit Menüsü">
+    <button id="dock-home" class="active" onclick="setDock('home')">
+      <span class="ico">🎛️</span><span>Kokpit</span>
+    </button>
+    <button id="dock-map" onclick="setDock('map')">
+      <span class="ico">🗺️</span><span>Harita</span>
+    </button>
+    <button id="dock-ai" onclick="voiceAssistant()">
+      <span class="ico">🎙️</span><span>Sesli AI</span>
+    </button>
+    <button id="dock-browser" onclick="setDock('browser')">
+      <span class="ico">🌐</span><span>Tarayıcı</span>
+    </button>
+    <button id="dock-mirror" onclick="triggerMirroring()">
+      <span class="ico">📲</span><span>Yansıt</span>
+    </button>
+  </nav>
+
+  <script>
+    const appState = {
+      connProfile: 'wireless', // 'wireless' | 'usb'
+      isDriving: false
+    };
+
+    const connectionEl = document.getElementById('connection');
+    const netDotEl = document.getElementById('netDot');
+    const noticeEl = document.getElementById('notice');
+
+    function updateConnection() {
+      if (navigator.onLine) {
+        connectionEl.textContent = 'Çevrimiçi • Sistem hazır';
+        netDotEl.classList.remove('offline');
+      } else {
+        connectionEl.textContent = 'Çevrimdışı • Önbellek modu aktif';
+        netDotEl.classList.add('offline');
+      }
+    }
+    window.addEventListener('online', updateConnection);
+    window.addEventListener('offline', updateConnection);
+    updateConnection();
+
+    function toggleConnProfile() {
+      appState.connProfile = appState.connProfile === 'wireless' ? 'usb' : 'wireless';
+      const btn = document.getElementById('connModeBtn');
+      btn.textContent = appState.connProfile === 'usb' ? 'USB Kablolu (60 FPS)' : 'Kablosuz CarPlay';
+      updateProfileUI();
+    }
+
+    function toggleDriveState() {
+      appState.isDriving = !appState.isDriving;
+      const btn = document.getElementById('driveModeBtn');
+      const browserTag = document.getElementById('browserTag');
+      const mirrorTile = document.getElementById('mirrorTile');
+      const mediaTile = document.getElementById('mediaTile');
+
+      if (appState.isDriving) {
+        btn.textContent = 'Sürüş Modu (Kilitli)';
+        btn.classList.add('driving-active');
+        browserTag.textContent = 'Sesli Mod';
+        browserTag.classList.add('warn');
+        mirrorTile.classList.add('locked');
+        mediaTile.classList.add('locked');
+        noticeEl.textContent = 'Sürüş modu aktif: Tam ekran video ve yansıtma kilitlendi. Sesli komutları kullanabilirsin.';
+      } else {
+        btn.textContent = 'Park Halinde';
+        btn.classList.remove('driving-active');
+        browserTag.textContent = 'Açık';
+        browserTag.classList.remove('warn');
+        mirrorTile.classList.remove('locked');
+        mediaTile.classList.remove('locked');
+        noticeEl.textContent = 'Park hali aktif: Tam ekran tarayıcı, medya ve yansıtma modülleri açık.';
+      }
+      updateProfileUI();
+    }
+
+    function updateProfileUI() {
+      const connText = appState.connProfile === 'usb' ? 'USB yüksek kalite' : 'Kablosuz düşük gecikme';
+      const driveText = appState.isDriving ? 'Sürüş güvenliği devrede' : 'Tam erişim açık';
+      document.getElementById('profileSummary').textContent = connText + ' • ' + driveText;
+    }
+
+    function openMap(url) {
+      window.open(url, '_blank', 'noopener');
+    }
+
+    function openBrowserMode(url) {
+      if (appState.isDriving) {
+        noticeEl.textContent = 'Sürüş güvenliği nedeniyle video ve tam ekran web yalnızca park halinde açılır.';
+        return;
+      }
+      window.open(url, '_blank', 'noopener');
+    }
+
+    function triggerMirroring() {
+      if (appState.isDriving) {
+        noticeEl.textContent = 'Sürüş sırasında ekran yansıtma kapalıdır. Aracı park konumuna alıp tekrar deneyin.';
+        return;
+      }
+      if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
+      noticeEl.textContent = 'Tam ekran kokpit modu aktif. Araç ekranına AirPlay / HDMI veya CarPlay adaptörü üzerinden tam ekran aktarılır.';
+    }
+
+    function searchWeb() {
+      const q = document.getElementById('query').value.trim();
+      if (!q) return;
+      openMap('https://www.google.com/search?q=' + encodeURIComponent(q));
+    }
+
+    function setDock(target) {
+      document.querySelectorAll('.dock button').forEach(b => b.classList.remove('active'));
+      const btn = document.getElementById('dock-' + target);
+      if (btn) btn.classList.add('active');
+
+      if (target === 'map') {
+        document.getElementById('section-map').scrollIntoView({ behavior: 'smooth' });
+      } else if (target === 'browser') {
+        document.getElementById('section-browser').scrollIntoView({ behavior: 'smooth' });
+        document.getElementById('query').focus();
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function voiceAssistant() {
+      const aiPanel = document.getElementById('aiPanel');
+      const aiTag = document.getElementById('aiStateTag');
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+      if (!SpeechRecognition) {
+        noticeEl.textContent = 'Bu tarayıcı ses tanımayı desteklemiyor. iPhone’da Safari ile tekrar deneyebilirsin.';
+        return;
+      }
+
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'tr-TR';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      aiPanel.classList.add('listening');
+      aiTag.textContent = 'Dinliyor…';
+
+      recognition.onresult = (event) => {
+        const spoken = event.results[0][0].transcript;
+        const lower = spoken.toLowerCase();
+        document.getElementById('query').value = spoken;
+        aiPanel.classList.remove('listening');
+        aiTag.textContent = 'Algılandı';
+
+        if (lower.includes('benzin') || lower.includes('akaryakıt') || lower.includes('şarj')) {
+          noticeEl.textContent = 'Komut: "' + spoken + '" → Yakındaki istasyonlar açılıyor…';
+          openMap('https://www.google.com/search?q=yak%C4%B1n%C4%B1mdaki+akaryak%C4%B1t+istasyonlar%C4%B1');
+        } else if (lower.includes('otopark') || lower.includes('park yeri')) {
+          noticeEl.textContent = 'Komut: "' + spoken + '" → Yakındaki otoparklar açılıyor…';
+          openMap('https://www.google.com/search?q=yak%C4%B1n%C4%B1mdaki+otoparklar');
+        } else if (lower.includes('harita') || lower.includes('rota')) {
+          noticeEl.textContent = 'Komut: "' + spoken + '" → Google Haritalar açılıyor…';
+          openMap('https://www.google.com/maps');
+        } else {
+          noticeEl.textContent = 'Algılanan komut: "' + spoken + '". Aramak için Ara düğmesine dokun.';
+        }
+      };
+
+      recognition.onerror = () => {
+        aiPanel.classList.remove('listening');
+        aiTag.textContent = 'Hazır';
+        noticeEl.textContent = 'Ses tanıma kullanılamadı. Mikrofon iznini ve internet bağlantısını kontrol et.';
+      };
+
+      recognition.onend = () => {
+        aiPanel.classList.remove('listening');
+        if (aiTag.textContent === 'Dinliyor…') aiTag.textContent = 'Hazır';
+      };
+
+      recognition.start();
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+    }
+  </script>
+</body>
+</html>
